@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Complete3D: Unified 3D Scene Reconstruction and Completion</title>
+  <meta name="description" content="Complete3D reconstructs and completes indoor scenes from posed images, partial point clouds, and optional layouts, staying faithful to what was observed.">
+  <meta property="og:title" content="Complete3D: Unified 3D Scene Reconstruction and Completion">
+  <meta property="og:description" content="Faithful 3D scene reconstruction and completion from partial observations.">
+  <meta property="og:type" content="website">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans:400,500,700|Noto+Sans:400,500,600,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+
+<!-- ============================ Title ============================ -->
+<header class="hero container">
+  <h1 class="title"><span class="name">Complete3D</span>: Unified 3D Scene Reconstruction and Completion</h1>
+
+  <p class="authors">
+    <span class="author"><a href="https://ziruiwang409.github.io/" target="_blank" rel="noopener">Zirui Wang</a></span>
+    <span class="author"><a href="https://weikaih04.github.io/" target="_blank" rel="noopener">Weikai Huang</a></span>
+    <span class="author"><a href="https://jieyuz2.github.io/" target="_blank" rel="noopener">Jieyu Zhang</a></span>
+    <span class="author"><a href="https://ryanxli.github.io/" target="_blank" rel="noopener">Xiang Li</a></span>
+    <span class="author"><a href="https://rehg.org/" target="_blank" rel="noopener">James Matthew Rehg</a></span>
+    <span class="author"><a href="https://jason718.github.io/" target="_blank" rel="noopener">Jason Ren</a></span>
+  </p>
+  <!-- TODO(affiliations): add the affiliation line once confirmed, e.g.
+  <p class="affiliations"><span><sup>1</sup> ...</span><span><sup>2</sup> ...</span></p>
+  and the matching superscripts on the remaining authors. -->
+
+  <div class="links">
+    <span class="button is-disabled" aria-disabled="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6zM14 3v5h5M9 13h8M9 17h8M9 9h3"/></svg>
+      Paper (coming soon)
+    </span>
+    <span class="button is-disabled" aria-disabled="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/></svg>
+      Code (coming soon)
+    </span>
+  </div>
+
+  <nav class="section-nav" aria-label="Page sections">
+    <a href="#abstract">Abstract</a>
+    <a href="#method">Method</a>
+    <a href="#comparison">Comparison</a>
+    <a href="#coverage">Input coverage</a>
+    <a href="#scan">Scan completion</a>
+    <a href="#navigation">Navigation</a>
+    <a href="#results">Results</a>
+    <a href="#bibtex">BibTeX</a>
+  </nav>
+</header>
+
+<!-- ============================ Teaser ============================ -->
+<section class="container teaser">
+  <figure class="figure zoomable" data-missing-label="static/img/teaser.webp">
+    <img src="static/img/teaser.webp" alt="Complete3D takes partial points, optional images and layouts, and outputs a complete textured scene mesh that supports robot navigation." width="2400" height="1027">
+  </figure>
+  <p class="tldr"><strong>TL;DR:</strong> Complete3D turns posed images and a partial point cloud, captured or predicted from the images, into a complete, textured scene mesh. It reconstructs what was observed faithfully and plausibly completes what was not.</p>
+</section>
+
+<!-- ============================ Abstract ============================ -->
+<section id="abstract" class="band">
+  <div class="container narrow">
+    <h2>Abstract</h2>
+    <p class="justify">Robot simulation and embodied AI require complete, faithful 3D environments, yet occlusions and limited viewpoint coverage leave real-world captures incomplete. Reconstruction methods recover observed surfaces but offer limited completion, while completion methods risk altering observed geometry. We present Complete3D, a unified framework for reconstruction and completion from captured or image-predicted point clouds, with optional posed images and layout guidance. Complete3D combines three innovations. First, it integrates spatially aligned multimodal evidence to distinguish observed surfaces, observed free space, and unknown regions. Second, decoded-space preservation objectives constrain structure, geometry, and appearance generation in observation-supported regions while allowing learned priors to complete unknown space, without additional inference-time optimization. Third, privileged teacher&ndash;student adaptation uses predictions from richer observations to train on sparse real captures without treating incomplete scans as complete ground truth. Using image-predicted point clouds, Complete3D reduces observed-region Chamfer distance relative to GenRecon by 22.6% on ScanNet++ and 44.4% on Replica, while increasing unobserved-region recall by 7.1 and 7.2 percentage points, respectively. By enabling point-goal navigation in completed scenes, Complete3D turns incomplete captures into functional simulation environments for embodied AI.</p>
+  </div>
+</section>
+
+<!-- ============================ Method ============================ -->
+<section id="method" class="container">
+  <h2>Method</h2>
+  <figure class="figure zoomable" data-missing-label="static/img/method.webp">
+    <img src="static/img/method.webp" alt="Overview of Complete3D: multimodal conditioning, training with flow matching and preservation losses, and inference." width="2400" height="1010" loading="lazy">
+  </figure>
+  <div class="cards">
+    <div class="card">
+      <h3>Multi-modal guidance</h3>
+      <p>Partial points are voxelized into three states: observed surface, observed free space, and unknown. This evidence is fused with multi-view image features and optional layout boxes on one spatial grid that conditions generation.</p>
+    </div>
+    <div class="card">
+      <h3>Observation-preserving learning</h3>
+      <p>During training, the predicted clean latent is decoded with the frozen decoder and compared with the observations only where evidence exists. Unknown regions are left to the generative prior, and inference needs no extra optimization.</p>
+    </div>
+    <div class="card">
+      <h3>Real-capture adaptation</h3>
+      <p>A teacher that sees more views, denser scans, and layouts predicts targets on real captures. Predictions that agree with the scan supervise a student that only sees sparse inputs.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ Comparison ============================ -->
+<section id="comparison" class="band">
+  <div class="container">
+    <h2>Comparison with baselines</h2>
+    <p class="intro">Same viewpoint, 8 input views. Drag the handle to compare a baseline (left) with Complete3D (right).</p>
+
+    <div class="controls">
+      <div class="control"><span class="control-label">Scene</span><div class="pills" id="cmp-scenes"></div></div>
+      <div class="control"><span class="control-label">Left</span><div class="pills" id="cmp-left"></div></div>
+      <div class="control"><span class="control-label">Right</span><div class="pills" id="cmp-right"></div></div>
+    </div>
+
+    <div class="cmp ratio-4x3" id="cmp-main">
+      <img class="cmp-b" alt="">
+      <img class="cmp-a" alt="">
+      <div class="cmp-line" aria-hidden="true"><span></span></div>
+      <span class="cmp-tag cmp-tag-a"></span>
+      <span class="cmp-tag cmp-tag-b"></span>
+      <input class="cmp-range" type="range" min="0" max="100" value="50" step="0.1" aria-label="Comparison position">
+    </div>
+    <p class="note">Esti.: points predicted from the input images. P.C. Prior: points from idealized depth at the input views.</p>
+  </div>
+</section>
+
+<!-- ============================ Input coverage ============================ -->
+<section id="coverage" class="container">
+  <h2>Effect of input coverage</h2>
+  <p class="intro">Reconstructions from 4 to 32 input views. Drag the handle to compare what the model receives (left) with what it produces (right).</p>
+
+  <div class="controls">
+    <div class="control"><span class="control-label">Scene</span><div class="pills" id="cov-scenes"></div></div>
+    <div class="control"><span class="control-label">Input views</span><div class="pills" id="cov-views"></div></div>
+    <div class="control"><span class="control-label">Points</span><div class="pills" id="cov-source"></div></div>
+    <div class="control"><span class="control-label">Left</span><div class="pills" id="cov-left"></div></div>
+  </div>
+
+  <div class="cmp ratio-4x3" id="cov-main">
+    <img class="cmp-b" alt="">
+    <img class="cmp-a" alt="">
+    <div class="cmp-line" aria-hidden="true"><span></span></div>
+    <span class="cmp-tag cmp-tag-a"></span>
+    <span class="cmp-tag cmp-tag-b"></span>
+    <input class="cmp-range" type="range" min="0" max="100" value="50" step="0.1" aria-label="Comparison position">
+  </div>
+</section>
+
+<!-- ============================ Scan completion ============================ -->
+<section id="scan" class="band">
+  <div class="container">
+    <h2>Completion from partial scans</h2>
+    <p class="intro">Laser scans only, no images. Gray is the retained scan; orange is geometry generated in unknown regions.</p>
+
+    <div class="controls">
+      <div class="control"><span class="control-label">Scene</span><div class="pills" id="scan-scenes"></div></div>
+    </div>
+
+    <div class="cmp ratio-1x1 is-small" id="scan-main">
+      <img class="cmp-b" alt="">
+      <img class="cmp-a" alt="">
+      <div class="cmp-line" aria-hidden="true"><span></span></div>
+      <span class="cmp-tag cmp-tag-a">Partial scan</span>
+      <span class="cmp-tag cmp-tag-b">Completed scene</span>
+      <input class="cmp-range" type="range" min="0" max="100" value="50" step="0.1" aria-label="Comparison position">
+    </div>
+  </div>
+</section>
+
+<!-- ============================ Navigation ============================ -->
+<section id="navigation" class="container">
+  <h2>Navigation in completed scenes</h2>
+  <p class="intro">The same point-goal episode, run by a frozen depth agent on the raw laser scan and on the Complete3D reconstruction from 32 views.</p>
+
+  <div class="controls">
+    <div class="control"><span class="control-label">Scene</span><div class="pills" id="nav-scenes"></div></div>
+  </div>
+
+  <div class="pair">
+    <figure class="figure" data-missing-label="laser scan top-down">
+      <img id="nav-scan" alt="Top-down view of the laser scan with the agent's failed trajectory" loading="lazy">
+      <figcaption><span class="dot dot-fail"></span>Laser scan: the agent fails to reach the goal</figcaption>
+    </figure>
+    <figure class="figure" data-missing-label="Complete3D top-down">
+      <img id="nav-ours" alt="Top-down view of the Complete3D reconstruction with the agent's successful trajectory" loading="lazy">
+      <figcaption><span class="dot dot-ok"></span>Complete3D: the agent reaches the goal</figcaption>
+    </figure>
+  </div>
+  <p class="note">Circle: start. Star: goal. Dashed line: shortest path. Over 120 scenes and 6,000 episodes, the agent reaches a success rate of 95.4% and an SPL of 91.8 in Complete3D reconstructions from 32 views, compared with 93.2% and 87.7 on the laser scans.</p>
+</section>
+
+<!-- ============================ Quantitative ============================ -->
+<section id="results" class="band">
+  <div class="container">
+    <h2>Quantitative results</h2>
+    <p class="intro">Scene reconstruction and completion from 8 input views.</p>
+    <div class="tabs" id="res-tabs" role="tablist"></div>
+    <div class="table-scroll">
+      <table id="res-table">
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>CD &darr;</th><th>F@10 &uarr;</th><th>NC &uarr;</th>
+            <th>Compl. &uarr;</th><th>D-RMSE &darr;</th><th>N-Ang. &darr;</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note">Best in <strong>bold</strong>, second-best <u>underlined</u>. CD in meters; F@10 at a 10&nbsp;cm threshold. Compl., D-RMSE and N-Ang. are measured on rendered depth and normals.</p>
+  </div>
+</section>
+
+<!-- ============================ BibTeX ============================ -->
+<section id="bibtex" class="container narrow">
+  <h2>BibTeX</h2>
+  <div class="bib">
+    <button type="button" id="bib-copy" class="bib-copy">Copy</button>
+    <pre><code id="bib-code">@article{wang2026complete3d,
+  title  = {Complete3D: Unified 3D Scene Reconstruction and Completion},
+  author = {Wang, Zirui and Huang, Weikai and Zhang, Jieyu and Li, Xiang and Rehg, James Matthew and Ren, Jason},
+  year   = {2026}
+}</code></pre>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">Complete3D project page</div>
+</footer>
+
+<dialog id="zoom" aria-label="Enlarged figure">
+  <button type="button" id="zoom-close" aria-label="Close">&times;</button>
+  <img id="zoom-img" alt="">
+</dialog>
+
+<script src="static/js/main.js"></script>
+</body>
+</html>

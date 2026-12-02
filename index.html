@@ -20,16 +20,18 @@
   <h1 class="title"><span class="name">Complete3D</span>: Unified 3D Scene Reconstruction and Completion</h1>
 
   <p class="authors">
-    <span class="author"><a href="https://ziruiwang409.github.io/" target="_blank" rel="noopener">Zirui Wang</a></span>
-    <span class="author"><a href="https://weikaih04.github.io/" target="_blank" rel="noopener">Weikai Huang</a></span>
-    <span class="author"><a href="https://jieyuz2.github.io/" target="_blank" rel="noopener">Jieyu Zhang</a></span>
-    <span class="author"><a href="https://ryanxli.github.io/" target="_blank" rel="noopener">Xiang Li</a></span>
-    <span class="author"><a href="https://rehg.org/" target="_blank" rel="noopener">James Matthew Rehg</a></span>
-    <span class="author"><a href="https://jason718.github.io/" target="_blank" rel="noopener">Jason Ren</a></span>
+    <span class="author"><a href="https://ziruiwang409.github.io/" target="_blank" rel="noopener">Zirui Wang</a><sup>1</sup></span>
+    <span class="author"><a href="https://weikaih04.github.io/" target="_blank" rel="noopener">Weikai Huang</a><sup>2</sup></span>
+    <span class="author"><a href="https://jieyuz2.github.io/" target="_blank" rel="noopener">Jieyu Zhang</a><sup>2</sup></span>
+    <span class="author"><a href="https://ryanxli.github.io/" target="_blank" rel="noopener">Xiang Li</a><sup>1</sup></span>
+    <span class="author"><a href="https://rehg.org/" target="_blank" rel="noopener">James Matthew Rehg</a><sup>1</sup></span>
+    <span class="author"><a href="https://jason718.github.io/" target="_blank" rel="noopener">Jason Ren</a><sup>3</sup></span>
   </p>
-  <!-- TODO(affiliations): add the affiliation line once confirmed, e.g.
-  <p class="affiliations"><span><sup>1</sup> ...</span><span><sup>2</sup> ...</span></p>
-  and the matching superscripts on the remaining authors. -->
+  <p class="affiliations">
+    <span><sup>1</sup>University of Illinois at Urbana-Champaign</span>
+    <span><sup>2</sup>University of Washington</span>
+    <span><sup>3</sup>University of North Carolina at Chapel Hill</span>
+  </p>
 
   <div class="links">
     <span class="button is-disabled" aria-disabled="true">
@@ -46,7 +48,6 @@
     <a href="#abstract">Abstract</a>
     <a href="#method">Method</a>
     <a href="#comparison">Comparison</a>
-    <a href="#coverage">Input coverage</a>
     <a href="#scan">Scan completion</a>
     <a href="#navigation">Navigation</a>
     <a href="#results">Results</a>
@@ -56,8 +57,8 @@
 
 <!-- ============================ Teaser ============================ -->
 <section class="container teaser">
-  <figure class="figure zoomable" data-missing-label="static/img/teaser.webp">
-    <img src="static/img/teaser.webp" alt="Complete3D takes partial points, optional images and layouts, and outputs a complete textured scene mesh that supports robot navigation." width="2400" height="1027">
+  <figure class="figure zoomable" data-missing-label="static/img/fig1_teaser.png">
+    <img src="static/img/fig1_teaser.png" alt="Complete3D takes partial points, optional images and layouts, and outputs a complete textured scene mesh that supports robot navigation." width="6068" height="2585">
   </figure>
   <p class="tldr"><strong>TL;DR:</strong> Complete3D turns posed images and a partial point cloud, captured or predicted from the images, into a complete, textured scene mesh. It reconstructs what was observed faithfully and plausibly completes what was not.</p>
 </section>
@@ -73,8 +74,8 @@
 <!-- ============================ Method ============================ -->
 <section id="method" class="container">
   <h2>Method</h2>
-  <figure class="figure zoomable" data-missing-label="static/img/method.webp">
-    <img src="static/img/method.webp" alt="Overview of Complete3D: multimodal conditioning, training with flow matching and preservation losses, and inference." width="2400" height="1010" loading="lazy">
+  <figure class="figure zoomable" data-missing-label="static/img/fig2_method.png">
+    <img src="static/img/fig2_method.png" alt="Overview of Complete3D: multimodal conditioning, training with flow matching and preservation losses, and inference." width="3750" height="1544" loading="lazy">
   </figure>
   <div class="cards">
     <div class="card">
@@ -96,93 +97,90 @@
 <section id="comparison" class="band">
   <div class="container">
     <h2>Comparison with baselines</h2>
-    <p class="intro">Same viewpoint, 8 input views. Drag the handle to compare a baseline (left) with Complete3D (right).</p>
+    <p class="intro">Reconstructions from 8 input views, seen from the same orbiting camera. Drag the handle to compare a baseline (left) with Complete3D (right).</p>
 
     <div class="controls">
-      <div class="control"><span class="control-label">Scene</span><div class="pills" id="cmp-scenes"></div></div>
       <div class="control"><span class="control-label">Left</span><div class="pills" id="cmp-left"></div></div>
       <div class="control"><span class="control-label">Right</span><div class="pills" id="cmp-right"></div></div>
     </div>
 
-    <div class="cmp ratio-4x3" id="cmp-main">
-      <img class="cmp-b" alt="">
-      <img class="cmp-a" alt="">
-      <div class="cmp-line" aria-hidden="true"><span></span></div>
-      <span class="cmp-tag cmp-tag-a"></span>
-      <span class="cmp-tag cmp-tag-b"></span>
-      <input class="cmp-range" type="range" min="0" max="100" value="50" step="0.1" aria-label="Comparison position">
+    <div class="carousel">
+      <button type="button" class="carousel-arrow carousel-prev" id="cmp-prev" aria-label="Previous scene">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <div class="cmp ratio-4x3" id="cmp-main">
+        <video class="cmp-b" muted loop playsinline preload="metadata"></video>
+        <video class="cmp-a" muted loop playsinline preload="metadata"></video>
+        <div class="cmp-line" aria-hidden="true"><span></span></div>
+        <span class="cmp-tag cmp-tag-a"></span>
+        <span class="cmp-tag cmp-tag-b"></span>
+        <input class="cmp-range" type="range" min="0" max="100" value="50" step="0.1" aria-label="Comparison position">
+        <button type="button" class="cmp-toggle" id="cmp-toggle" aria-label="Pause or play the videos">Pause</button>
+      </div>
+      <button type="button" class="carousel-arrow carousel-next" id="cmp-next" aria-label="Next scene">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
     </div>
+    <div class="carousel-dots" id="cmp-dots"></div>
     <p class="note">Esti.: points predicted from the input images. P.C. Prior: points from idealized depth at the input views.</p>
   </div>
 </section>
 
-<!-- ============================ Input coverage ============================ -->
-<section id="coverage" class="container">
-  <h2>Effect of input coverage</h2>
-  <p class="intro">Reconstructions from 4 to 32 input views. Drag the handle to compare what the model receives (left) with what it produces (right).</p>
-
-  <div class="controls">
-    <div class="control"><span class="control-label">Scene</span><div class="pills" id="cov-scenes"></div></div>
-    <div class="control"><span class="control-label">Input views</span><div class="pills" id="cov-views"></div></div>
-    <div class="control"><span class="control-label">Points</span><div class="pills" id="cov-source"></div></div>
-    <div class="control"><span class="control-label">Left</span><div class="pills" id="cov-left"></div></div>
-  </div>
-
-  <div class="cmp ratio-4x3" id="cov-main">
-    <img class="cmp-b" alt="">
-    <img class="cmp-a" alt="">
-    <div class="cmp-line" aria-hidden="true"><span></span></div>
-    <span class="cmp-tag cmp-tag-a"></span>
-    <span class="cmp-tag cmp-tag-b"></span>
-    <input class="cmp-range" type="range" min="0" max="100" value="50" step="0.1" aria-label="Comparison position">
-  </div>
-</section>
-
 <!-- ============================ Scan completion ============================ -->
-<section id="scan" class="band">
+<section id="scan">
   <div class="container">
     <h2>Completion from partial scans</h2>
-    <p class="intro">Laser scans only, no images. Gray is the retained scan; orange is geometry generated in unknown regions.</p>
+    <p class="intro">Laser scans only, no images. Switch between the partial scan and the completed result while the camera keeps turning.</p>
 
     <div class="controls">
-      <div class="control"><span class="control-label">Scene</span><div class="pills" id="scan-scenes"></div></div>
+      <div class="control"><span class="control-label">Show</span><div class="pills" id="scan-mode"></div></div>
     </div>
 
-    <div class="cmp ratio-1x1 is-small" id="scan-main">
-      <img class="cmp-b" alt="">
-      <img class="cmp-a" alt="">
-      <div class="cmp-line" aria-hidden="true"><span></span></div>
-      <span class="cmp-tag cmp-tag-a">Partial scan</span>
-      <span class="cmp-tag cmp-tag-b">Completed scene</span>
-      <input class="cmp-range" type="range" min="0" max="100" value="50" step="0.1" aria-label="Comparison position">
+    <div class="carousel">
+      <button type="button" class="carousel-arrow carousel-prev" id="scan-prev" aria-label="Previous scene">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <div class="vidbox ratio-4x3 is-stack" id="scan-box">
+        <video class="scan-video" muted loop playsinline preload="metadata"
+          aria-label="Orbit view of a partial laser scan and its completion"></video>
+        <video class="scan-video is-back" muted loop playsinline preload="metadata" aria-hidden="true"></video>
+        <button type="button" class="cmp-toggle" id="scan-toggle" aria-label="Pause or play the video">Pause</button>
+      </div>
+      <button type="button" class="carousel-arrow carousel-next" id="scan-next" aria-label="Next scene">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
     </div>
+    <div class="carousel-dots" id="scan-dots"></div>
+    <p class="note">The completed scene keeps the scan as it is and adds generated geometry only in unknown regions. "Highlight completion" shows the added geometry in blue.</p>
   </div>
 </section>
 
 <!-- ============================ Navigation ============================ -->
-<section id="navigation" class="container">
+<section id="navigation" class="band">
+  <div class="container">
   <h2>Navigation in completed scenes</h2>
   <p class="intro">The same point-goal episode, run by a frozen depth agent on the raw laser scan and on the Complete3D reconstruction from 32 views.</p>
 
-  <div class="controls">
-    <div class="control"><span class="control-label">Scene</span><div class="pills" id="nav-scenes"></div></div>
+  <div class="carousel is-wide">
+    <button type="button" class="carousel-arrow carousel-prev" id="nav-prev" aria-label="Previous scene">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+    <div class="vidbox" id="nav-box">
+      <video id="nav-video" muted loop playsinline preload="metadata"
+        aria-label="The same episode on the laser scan (left) and on the Complete3D reconstruction (right): top-down map with the agent's path, and the agent's depth view"></video>
+      <button type="button" class="cmp-toggle" id="nav-toggle" aria-label="Pause or play the video">Pause</button>
+    </div>
+    <button type="button" class="carousel-arrow carousel-next" id="nav-next" aria-label="Next scene">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
   </div>
-
-  <div class="pair">
-    <figure class="figure" data-missing-label="laser scan top-down">
-      <img id="nav-scan" alt="Top-down view of the laser scan with the agent's failed trajectory" loading="lazy">
-      <figcaption><span class="dot dot-fail"></span>Laser scan: the agent fails to reach the goal</figcaption>
-    </figure>
-    <figure class="figure" data-missing-label="Complete3D top-down">
-      <img id="nav-ours" alt="Top-down view of the Complete3D reconstruction with the agent's successful trajectory" loading="lazy">
-      <figcaption><span class="dot dot-ok"></span>Complete3D: the agent reaches the goal</figcaption>
-    </figure>
+  <div class="carousel-dots" id="nav-dots"></div>
+  <p class="note">Left: laser scan. Right: Complete3D. Top: map with the agent's path (circle: start, star: goal, dashed line: shortest path). Bottom: the agent's depth view. Over 120 scenes and 6,000 episodes, the agent reaches a success rate of 95.4% and an SPL of 91.8 in Complete3D reconstructions from 32 views, compared with 93.2% and 87.7 on the laser scans.</p>
   </div>
-  <p class="note">Circle: start. Star: goal. Dashed line: shortest path. Over 120 scenes and 6,000 episodes, the agent reaches a success rate of 95.4% and an SPL of 91.8 in Complete3D reconstructions from 32 views, compared with 93.2% and 87.7 on the laser scans.</p>
 </section>
 
 <!-- ============================ Quantitative ============================ -->
-<section id="results" class="band">
+<section id="results">
   <div class="container">
     <h2>Quantitative results</h2>
     <p class="intro">Scene reconstruction and completion from 8 input views.</p>

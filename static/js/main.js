@@ -10,12 +10,22 @@
   /* ------------------------------------------------------------------ */
 
   var QUAL = {
-    dir: 'static/img/qual/',
-    ext: '.webp',
+    /* One orbit video and one poster (first frame) per scene and method:
+       <videoDir><scene>_<key>.mp4 and <posterDir><scene>_<key>.jpg.
+       All videos of a scene share the camera path, frame count and frame rate. */
+    videoDir: 'static/video/qual/',
+    posterDir: 'static/img/qual/',
     scenes: [
       { id: '5eb31827b7', label: 'Scene 1' },
       { id: '7b6477cb95', label: 'Scene 2' },
-      { id: 'bde1e479ad', label: 'Scene 3' }
+      { id: 'bde1e479ad', label: 'Scene 3' },
+      { id: '7831862f02', label: 'Scene 4' },
+      { id: 'c4c04e6d6c', label: 'Scene 5' },
+      { id: 'd755b3d9d8', label: 'Scene 6' },
+      { id: 'fb5a96b1a2', label: 'Scene 7' },
+      { id: 'bcd2436daf', label: 'Scene 8' },
+      { id: 'c49a8c6cff', label: 'Scene 9' },
+      { id: '25f3b7a318', label: 'Scene 10' }
     ],
     left: [
       { value: 'input', label: 'Input points' },
@@ -32,46 +42,36 @@
     ]
   };
 
-  var COV = {
-    dir: 'static/img/views/',
-    ext: '.webp',
-    scenes: [
-      { id: '38d58a7a31', label: 'Classroom' },
-      { id: 'e7af285f7d', label: 'Bathroom' }
-    ],
-    views: [
-      { value: '04', label: '4' },
-      { value: '08', label: '8' },
-      { value: '16', label: '16' },
-      { value: '32', label: '32' }
-    ],
-    source: [
-      { value: 'esti', label: 'Estimated' },
-      { value: 'pc', label: 'P.C. Prior' }
-    ],
-    left: [
-      { value: 'input', label: 'Input points' },
-      { value: 'gt', label: 'Reference scan' }
-    ]
-  };
-
   var SCAN = {
-    dir: 'static/img/scan/',
-    ext: '.png',
+    /* Three orbit videos per scene on one shared camera path, plus posters:
+       <videoDir><scene>_<mode>.mp4 and <posterDir><scene>_<mode>.jpg,
+       with <mode> = scan | complete | colour. */
+    videoDir: 'static/video/scan/',
+    posterDir: 'static/img/scan/',
     scenes: [
       { id: 'f9f95681fd', label: 'Scene 1' },
       { id: 'e3b3b0d0c7', label: 'Scene 2' },
       { id: 'e3c1da58dd', label: 'Scene 3' }
+    ],
+    modes: [
+      { value: 'scan', label: 'Partial scan' },
+      { value: 'complete', label: 'Complete3D', ours: true },
+      { value: 'colour', label: 'Highlight completion', ours: true }
     ]
   };
 
   var NAV = {
-    dir: 'static/img/nav/',
-    ext: '.png',
+    /* One composed video (1440x720) and one poster per scene:
+       <videoDir><scene>.mp4 and <posterDir><scene>.jpg. */
+    videoDir: 'static/video/nav/',
+    posterDir: 'static/img/nav/',
     scenes: [
       { id: 'fb05e13ad1', label: 'Office' },
       { id: 'f248c2bcdc', label: 'Lab' },
-      { id: 'f6659a3107', label: 'Conference room' }
+      { id: 'f6659a3107', label: 'Conference room' },
+      { id: 'e3ecd49e2b', label: 'Office' },
+      { id: 'f3d64c30f8', label: 'Apartment' },
+      { id: 'ea3b3710a2', label: 'Bedroom' }
     ]
   };
 
@@ -149,20 +149,8 @@
       var img = $(pair[0], el);
       img.addEventListener('error', function () { el.classList.add(pair[1]); });
       img.addEventListener('load', function () { el.classList.remove(pair[1]); });
+      img.addEventListener('loadeddata', function () { el.classList.remove(pair[1]); });
     });
-  }
-
-  function setCompare(el, leftSrc, rightSrc, leftTag, rightTag) {
-    var a = $('.cmp-a', el), b = $('.cmp-b', el);
-    if (a.getAttribute('src') !== leftSrc) { a.setAttribute('src', leftSrc); }
-    if (b.getAttribute('src') !== rightSrc) { b.setAttribute('src', rightSrc); }
-    if (leftTag !== undefined) { $('.cmp-tag-a', el).textContent = leftTag; }
-    if (rightTag !== undefined) { $('.cmp-tag-b', el).textContent = rightTag; }
-  }
-
-  function preload(urls) {
-    var run = function () { urls.forEach(function (u) { var i = new Image(); i.src = u; }); };
-    if ('requestIdleCallback' in window) { window.requestIdleCallback(run); } else { setTimeout(run, 400); }
   }
 
   /* Static figures: show a placeholder if the file is not there yet. */
@@ -181,74 +169,254 @@
   (function () {
     var el = $('#cmp-main');
     if (!el) { return; }
-    var state = { scene: QUAL.scenes[0].id, left: 'genrecon', right: 'ours_est' };
-    var url = function (scene, key) { return QUAL.dir + scene + '_' + key + QUAL.ext; };
-    function render() {
-      setCompare(el, url(state.scene, state.left), url(state.scene, state.right),
-        labelOf(QUAL.left, state.left), labelOf(QUAL.right, state.right));
-    }
-    function warm() {
-      preload(QUAL.left.concat(QUAL.right).map(function (m) { return url(state.scene, m.value); }));
-    }
-    pills($('#cmp-scenes'), QUAL.scenes, state.scene, function (v) { state.scene = v; render(); warm(); });
-    pills($('#cmp-left'), QUAL.left, state.left, function (v) { state.left = v; render(); });
-    pills($('#cmp-right'), QUAL.right, state.right, function (v) { state.right = v; render(); });
-    render();
-    warm();
-  })();
+    var a = $('.cmp-a', el), b = $('.cmp-b', el);   /* a: left (baseline), b: right (ours) */
+    var toggle = $('#cmp-toggle'), dotsEl = $('#cmp-dots');
+    var state = { scene: 0, left: 'vggt', right: 'ours_est' };
+    var wantPlay = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var visible = !('IntersectionObserver' in window);
 
-  /* ------------------------------------------------------------------ */
-  /* Input coverage                                                       */
-  /* ------------------------------------------------------------------ */
-  (function () {
-    var el = $('#cov-main');
-    if (!el) { return; }
-    var state = { scene: COV.scenes[0].id, views: '08', source: 'esti', left: 'input' };
-    function leftUrl() {
-      if (state.left === 'gt') { return COV.dir + state.scene + '_gt' + COV.ext; }
-      return COV.dir + state.scene + '_' + state.source + '_' + state.views + '_input' + COV.ext;
+    function file(dir, key, ext) { return dir + QUAL.scenes[state.scene].id + '_' + key + ext; }
+
+    function play() {
+      if (!wantPlay || !visible) { return; }
+      [a, b].forEach(function (v) {
+        var p = v.play();
+        if (p && p.catch) { p.catch(function () {}); }
+      });
     }
-    function rightUrl() {
-      return COV.dir + state.scene + '_' + state.source + '_' + state.views + '_result' + COV.ext;
+    function pause() { a.pause(); b.pause(); }
+
+    /* Loads a new source; when `other` is given, starts at the other video's time so both stay aligned. */
+    function load(video, key, other) {
+      var url = file(QUAL.videoDir, key, '.mp4');
+      if (video.getAttribute('src') === url) { return; }
+      el.classList.remove(video === a ? 'is-missing-a' : 'is-missing-b');
+      video.poster = file(QUAL.posterDir, key, '.jpg');
+      video.src = url;
+      video.load();
+      video.addEventListener('loadedmetadata', function () {
+        if (other && other.readyState >= 1 && isFinite(other.currentTime)) {
+          try { video.currentTime = other.currentTime; } catch (e) { /* not seekable yet */ }
+        }
+        play();
+      }, { once: true });
     }
-    function render() {
-      var n = parseInt(state.views, 10);
-      setCompare(el, leftUrl(), rightUrl(),
-        state.left === 'gt' ? 'Reference scan' : 'Input points, ' + n + ' views',
-        'Complete3D, ' + n + ' views');
+
+    /* Both videos loop on their own; pull the left one back when they drift apart. */
+    setInterval(function () {
+      if (a.paused || b.paused || a.readyState < 2 || b.readyState < 2) { return; }
+      var d = Math.abs(a.currentTime - b.currentTime);
+      var nearLoop = b.duration && d > b.duration - 0.25;
+      if (d > 0.08 && !nearLoop) { a.currentTime = b.currentTime; }
+    }, 250);
+
+    var dots = QUAL.scenes.map(function (scene, i) {
+      var d = document.createElement('button');
+      d.type = 'button';
+      d.className = 'carousel-dot';
+      d.setAttribute('aria-label', scene.label);
+      d.addEventListener('click', function () { go(i); });
+      dotsEl.appendChild(d);
+      return d;
+    });
+
+    function labels() {
+      $('.cmp-tag-a', el).textContent = labelOf(QUAL.left, state.left);
+      $('.cmp-tag-b', el).textContent = labelOf(QUAL.right, state.right);
+      dots.forEach(function (d, i) { d.setAttribute('aria-current', String(i === state.scene)); });
     }
-    pills($('#cov-scenes'), COV.scenes, state.scene, function (v) { state.scene = v; render(); });
-    pills($('#cov-views'), COV.views, state.views, function (v) { state.views = v; render(); });
-    pills($('#cov-source'), COV.source, state.source, function (v) { state.source = v; render(); });
-    pills($('#cov-left'), COV.left, state.left, function (v) { state.left = v; render(); });
-    render();
+
+    function go(i) {
+      var n = QUAL.scenes.length;
+      state.scene = ((i % n) + n) % n;
+      load(b, state.right, null);
+      load(a, state.left, null);
+      labels();
+    }
+
+    pills($('#cmp-left'), QUAL.left, state.left, function (v) { state.left = v; load(a, v, b); labels(); });
+    pills($('#cmp-right'), QUAL.right, state.right, function (v) { state.right = v; load(b, v, a); labels(); });
+    $('#cmp-prev').addEventListener('click', function () { go(state.scene - 1); });
+    $('#cmp-next').addEventListener('click', function () { go(state.scene + 1); });
+
+    toggle.textContent = wantPlay ? 'Pause' : 'Play';
+    toggle.addEventListener('click', function () {
+      wantPlay = !wantPlay;
+      toggle.textContent = wantPlay ? 'Pause' : 'Play';
+      if (wantPlay) { play(); } else { pause(); }
+    });
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        visible = entries[0].isIntersecting;
+        if (visible) { play(); } else { pause(); }
+      }, { threshold: 0.2 }).observe(el);
+    }
+
+    go(0);
   })();
 
   /* ------------------------------------------------------------------ */
   /* Completion from partial scans                                        */
   /* ------------------------------------------------------------------ */
   (function () {
-    var el = $('#scan-main');
-    if (!el) { return; }
-    function render(scene) {
-      setCompare(el, SCAN.dir + scene + '_input' + SCAN.ext, SCAN.dir + scene + '_merged' + SCAN.ext);
+    var box = $('#scan-box');
+    if (!box) { return; }
+    var vids = $$('.scan-video', box), front = 0, token = 0;
+    var toggle = $('#scan-toggle'), dotsEl = $('#scan-dots');
+    var state = { scene: 0, mode: 'complete' };
+    var wantPlay = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var visible = !('IntersectionObserver' in window);
+
+    function play() {
+      if (!wantPlay || !visible) { return; }
+      var p = vids[front].play();
+      if (p && p.catch) { p.catch(function () {}); }
     }
-    pills($('#scan-scenes'), SCAN.scenes, SCAN.scenes[0].id, render);
-    render(SCAN.scenes[0].id);
+
+    /* The next version loads in the hidden video; the two swap once it is ready.
+       With keepTime, the new video starts where the current one is in its turn. */
+    function show(keepTime) {
+      var id = SCAN.scenes[state.scene].id;
+      var url = SCAN.videoDir + id + '_' + state.mode + '.mp4';
+      var poster = SCAN.posterDir + id + '_' + state.mode + '.jpg';
+      var cur = vids[front], next = vids[1 - front];
+      if (cur.getAttribute('src') === url) { return; }
+      box.classList.remove('is-missing');
+      var mine = ++token;
+
+      if (!cur.getAttribute('src')) {   /* first load: no swap needed */
+        cur.poster = poster;
+        cur.src = url;
+        cur.load();
+        play();
+        return;
+      }
+
+      var swap = function () {
+        if (mine !== token) { return; }
+        next.classList.remove('is-back');
+        cur.classList.add('is-back');
+        cur.pause();
+        front = 1 - front;
+        play();
+      };
+      next.poster = poster;
+      next.src = url;
+      next.load();
+      next.addEventListener('loadedmetadata', function () {
+        if (mine !== token) { return; }
+        var t = keepTime && isFinite(cur.currentTime) ? cur.currentTime : 0;
+        if (t > 0.05) {
+          next.addEventListener('seeked', swap, { once: true });
+          try { next.currentTime = t; } catch (e) { swap(); }
+        } else {
+          next.addEventListener('loadeddata', swap, { once: true });
+        }
+      }, { once: true });
+    }
+
+    vids.forEach(function (v) {
+      v.addEventListener('error', function () { if (v.getAttribute('src')) { box.classList.add('is-missing'); } });
+    });
+
+    var dots = SCAN.scenes.map(function (scene, i) {
+      var d = document.createElement('button');
+      d.type = 'button';
+      d.className = 'carousel-dot';
+      d.setAttribute('aria-label', scene.label);
+      d.addEventListener('click', function () { go(i); });
+      dotsEl.appendChild(d);
+      return d;
+    });
+
+    function go(i) {
+      var n = SCAN.scenes.length;
+      state.scene = ((i % n) + n) % n;
+      dots.forEach(function (d, j) { d.setAttribute('aria-current', String(j === state.scene)); });
+      show(false);
+    }
+
+    pills($('#scan-mode'), SCAN.modes, state.mode, function (v) { state.mode = v; show(true); });
+    $('#scan-prev').addEventListener('click', function () { go(state.scene - 1); });
+    $('#scan-next').addEventListener('click', function () { go(state.scene + 1); });
+
+    toggle.textContent = wantPlay ? 'Pause' : 'Play';
+    toggle.addEventListener('click', function () {
+      wantPlay = !wantPlay;
+      toggle.textContent = wantPlay ? 'Pause' : 'Play';
+      if (wantPlay) { play(); } else { vids[front].pause(); }
+    });
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        visible = entries[0].isIntersecting;
+        if (visible) { play(); } else { vids[front].pause(); }
+      }, { threshold: 0.2 }).observe(box);
+    }
+
+    go(0);
   })();
 
   /* ------------------------------------------------------------------ */
   /* Navigation                                                           */
   /* ------------------------------------------------------------------ */
   (function () {
-    var scan = $('#nav-scan'), ours = $('#nav-ours');
-    if (!scan || !ours) { return; }
-    function render(scene) {
-      scan.src = NAV.dir + scene + '_scan' + NAV.ext;
-      ours.src = NAV.dir + scene + '_complete3d' + NAV.ext;
+    var box = $('#nav-box'), video = $('#nav-video');
+    if (!box || !video) { return; }
+    var toggle = $('#nav-toggle'), dotsEl = $('#nav-dots');
+    var index = 0;
+    var wantPlay = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var visible = !('IntersectionObserver' in window);
+
+    function play() {
+      if (!wantPlay || !visible) { return; }
+      var p = video.play();
+      if (p && p.catch) { p.catch(function () {}); }
     }
-    pills($('#nav-scenes'), NAV.scenes, NAV.scenes[0].id, render);
-    render(NAV.scenes[0].id);
+
+    var dots = NAV.scenes.map(function (scene, i) {
+      var d = document.createElement('button');
+      d.type = 'button';
+      d.className = 'carousel-dot';
+      d.setAttribute('aria-label', scene.label);
+      d.addEventListener('click', function () { go(i); });
+      dotsEl.appendChild(d);
+      return d;
+    });
+
+    function go(i) {
+      var n = NAV.scenes.length;
+      index = ((i % n) + n) % n;
+      var id = NAV.scenes[index].id;
+      box.classList.remove('is-missing');
+      video.poster = NAV.posterDir + id + '.jpg';
+      video.src = NAV.videoDir + id + '.mp4';
+      video.load();
+      dots.forEach(function (d, j) { d.setAttribute('aria-current', String(j === index)); });
+      play();
+    }
+
+    video.addEventListener('error', function () { box.classList.add('is-missing'); });
+    video.addEventListener('loadeddata', function () { box.classList.remove('is-missing'); });
+    $('#nav-prev').addEventListener('click', function () { go(index - 1); });
+    $('#nav-next').addEventListener('click', function () { go(index + 1); });
+
+    toggle.textContent = wantPlay ? 'Pause' : 'Play';
+    toggle.addEventListener('click', function () {
+      wantPlay = !wantPlay;
+      toggle.textContent = wantPlay ? 'Pause' : 'Play';
+      if (wantPlay) { play(); } else { video.pause(); }
+    });
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        visible = entries[0].isIntersecting;
+        if (visible) { play(); } else { video.pause(); }
+      }, { threshold: 0.2 }).observe(box);
+    }
+
+    go(0);
   })();
 
   /* ------------------------------------------------------------------ */

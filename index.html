@@ -38,10 +38,10 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6zM14 3v5h5M9 13h8M9 17h8M9 9h3"/></svg>
       Paper (coming soon)
     </span>
-    <span class="button is-disabled" aria-disabled="true">
+    <a class="button" href="https://github.com/Ziruiwang409/Complete3D" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/></svg>
-      Code (coming soon)
-    </span>
+      Code
+    </a>
   </div>
 
   <nav class="section-nav" aria-label="Page sections">
@@ -50,7 +50,6 @@
     <a href="#comparison">Comparison</a>
     <a href="#scan">Scan completion</a>
     <a href="#navigation">Navigation</a>
-    <a href="#results">Results</a>
     <a href="#bibtex">BibTeX</a>
   </nav>
 </header>
@@ -77,27 +76,14 @@
   <figure class="figure zoomable" data-missing-label="static/img/fig2_method.png">
     <img src="static/img/fig2_method.png" alt="Overview of Complete3D: multimodal conditioning, training with flow matching and preservation losses, and inference." width="3750" height="1544" loading="lazy">
   </figure>
-  <div class="cards">
-    <div class="card">
-      <h3>Multi-modal guidance</h3>
-      <p>Partial points are voxelized into three states: observed surface, observed free space, and unknown. This evidence is fused with multi-view image features and optional layout boxes on one spatial grid that conditions generation.</p>
-    </div>
-    <div class="card">
-      <h3>Observation-preserving learning</h3>
-      <p>During training, the predicted clean latent is decoded with the frozen decoder and compared with the observations only where evidence exists. Unknown regions are left to the generative prior, and inference needs no extra optimization.</p>
-    </div>
-    <div class="card">
-      <h3>Real-capture adaptation</h3>
-      <p>A teacher that sees more views, denser scans, and layouts predicts targets on real captures. Predictions that agree with the scan supervise a student that only sees sparse inputs.</p>
-    </div>
-  </div>
+  <p class="caption"><strong>Overview of Complete3D.</strong> Partial point clouds, posed images, and layout boxes are encoded into spatially aligned features and fused to condition scene generation. During training, the flow transformer learns from complete scenes through flow matching. We additionally decode its predicted clean latent using a frozen decoder and apply preservation supervision within observation-supported regions, encouraging agreement with captured geometry and appearance while leaving unknown regions free for completion. At inference, the learned conditioning guides generation from noise to produce completed, textured scene chunks without additional preservation optimization or decoder evaluations during sampling.</p>
 </section>
 
 <!-- ============================ Comparison ============================ -->
 <section id="comparison" class="band">
   <div class="container">
     <h2>Comparison with baselines</h2>
-    <p class="intro">Reconstructions from 8 input views, seen from the same orbiting camera. Drag the handle to compare a baseline (left) with Complete3D (right).</p>
+    <p class="intro">Reconstructions from 32 input views, seen from the same orbiting camera. Drag the handle to compare a baseline (left) with Complete3D (right).</p>
 
     <div class="controls">
       <div class="control"><span class="control-label">Left</span><div class="pills" id="cmp-left"></div></div>
@@ -122,6 +108,7 @@
       </button>
     </div>
     <div class="carousel-dots" id="cmp-dots"></div>
+    <p class="carousel-caption" id="cmp-caption"></p>
     <p class="note">Esti.: points predicted from the input images. P.C. Prior: points from idealized depth at the input views.</p>
   </div>
 </section>
@@ -130,28 +117,34 @@
 <section id="scan">
   <div class="container">
     <h2>Completion from partial scans</h2>
-    <p class="intro">Laser scans only, no images. Switch between the partial scan and the completed result while the camera keeps turning.</p>
+    <p class="intro">Laser scans only, no images. Drag the handle to compare the partial scan (left) with the completed scene (right).</p>
 
     <div class="controls">
-      <div class="control"><span class="control-label">Show</span><div class="pills" id="scan-mode"></div></div>
+      <button type="button" class="switch" id="scan-highlight" role="switch" aria-checked="true">
+        <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+        <span>Highlight completion</span>
+      </button>
     </div>
 
     <div class="carousel">
       <button type="button" class="carousel-arrow carousel-prev" id="scan-prev" aria-label="Previous scene">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
       </button>
-      <div class="vidbox ratio-4x3 is-stack" id="scan-box">
-        <video class="scan-video" muted loop playsinline preload="metadata"
-          aria-label="Orbit view of a partial laser scan and its completion"></video>
-        <video class="scan-video is-back" muted loop playsinline preload="metadata" aria-hidden="true"></video>
-        <button type="button" class="cmp-toggle" id="scan-toggle" aria-label="Pause or play the video">Pause</button>
+      <div class="cmp ratio-4x3" id="scan-main">
+        <video class="cmp-b" muted loop playsinline preload="metadata"></video>
+        <video class="cmp-a" muted loop playsinline preload="metadata"></video>
+        <div class="cmp-line" aria-hidden="true"><span></span></div>
+        <span class="cmp-tag cmp-tag-a">Partial scan</span>
+        <span class="cmp-tag cmp-tag-b">Complete3D</span>
+        <input class="cmp-range" type="range" min="0" max="100" value="50" step="0.1" aria-label="Comparison position">
+        <button type="button" class="cmp-toggle" id="scan-toggle" aria-label="Pause or play the videos">Pause</button>
       </div>
       <button type="button" class="carousel-arrow carousel-next" id="scan-next" aria-label="Next scene">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
       </button>
     </div>
     <div class="carousel-dots" id="scan-dots"></div>
-    <p class="note">The completed scene keeps the scan as it is and adds generated geometry only in unknown regions. "Highlight completion" shows the added geometry in blue.</p>
+    <p class="note">The completed scene keeps the scan as it is and adds generated geometry only in unknown regions. With the highlight on, the added geometry is shown in blue.</p>
   </div>
 </section>
 
@@ -165,6 +158,7 @@
     <button type="button" class="carousel-arrow carousel-prev" id="nav-prev" aria-label="Previous scene">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
     </button>
+    <div class="vid-head" aria-hidden="true"><span>Laser scan</span><span>Complete3D</span></div>
     <div class="vidbox" id="nav-box">
       <video id="nav-video" muted loop playsinline preload="metadata"
         aria-label="The same episode on the laser scan (left) and on the Complete3D reconstruction (right): top-down map with the agent's path, and the agent's depth view"></video>
@@ -175,29 +169,7 @@
     </button>
   </div>
   <div class="carousel-dots" id="nav-dots"></div>
-  <p class="note">Left: laser scan. Right: Complete3D. Top: map with the agent's path (circle: start, star: goal, dashed line: shortest path). Bottom: the agent's depth view. Over 120 scenes and 6,000 episodes, the agent reaches a success rate of 95.4% and an SPL of 91.8 in Complete3D reconstructions from 32 views, compared with 93.2% and 87.7 on the laser scans.</p>
-  </div>
-</section>
-
-<!-- ============================ Quantitative ============================ -->
-<section id="results">
-  <div class="container">
-    <h2>Quantitative results</h2>
-    <p class="intro">Scene reconstruction and completion from 8 input views.</p>
-    <div class="tabs" id="res-tabs" role="tablist"></div>
-    <div class="table-scroll">
-      <table id="res-table">
-        <thead>
-          <tr>
-            <th>Method</th>
-            <th>CD &darr;</th><th>F@10 &uarr;</th><th>NC &uarr;</th>
-            <th>Compl. &uarr;</th><th>D-RMSE &darr;</th><th>N-Ang. &darr;</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-    </div>
-    <p class="note">Best in <strong>bold</strong>, second-best <u>underlined</u>. CD in meters; F@10 at a 10&nbsp;cm threshold. Compl., D-RMSE and N-Ang. are measured on rendered depth and normals.</p>
+  <p class="note">Top: map with the agent's path (circle: start, star: goal, dashed line: shortest path). Bottom: the agent's depth view. Over 120 scenes and 6,000 episodes, the agent reaches a success rate of 95.4% and an SPL of 91.8 in Complete3D reconstructions from 32 views, compared with 93.2% and 87.7 on the laser scans.</p>
   </div>
 </section>
 

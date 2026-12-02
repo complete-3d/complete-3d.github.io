@@ -87,9 +87,7 @@ a.button:hover { background: #111; text-decoration: none; }
   color: var(--muted); font-size: .9rem; background: #fff;
 }
 
-.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1.5rem; }
-.card { background: var(--wash); border-radius: var(--radius); padding: 1.1rem 1.2rem; }
-.card p { margin: 0; font-size: .95rem; }
+.caption { max-width: 920px; margin: 1.1rem auto 0; font-size: .98rem; text-align: justify; color: var(--text); }
 
 /* ---------- Controls ---------- */
 .controls { display: flex; flex-direction: column; gap: .55rem; align-items: center; margin-bottom: 1.1rem; }
@@ -105,7 +103,18 @@ a.button:hover { background: #111; text-decoration: none; }
 .pill:hover { border-color: #b9bec5; }
 .pill[aria-pressed="true"] { background: var(--dark); border-color: var(--dark); color: #fff; }
 .pill.is-ours[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); }
-.pill:focus-visible, .bib-copy:focus-visible, .tab:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.pill:focus-visible, .bib-copy:focus-visible, .switch:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
+/* On / off switch */
+.switch {
+  display: inline-flex; align-items: center; gap: .6rem;
+  font: inherit; font-size: .92rem; color: var(--text);
+  background: none; border: 0; padding: .2rem .35rem; border-radius: 8px; cursor: pointer;
+}
+.switch-track { position: relative; flex: none; width: 40px; height: 22px; border-radius: 999px; background: #c5cad1; transition: background .15s; }
+.switch-thumb { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .15s; }
+.switch[aria-checked="true"] .switch-track { background: var(--ok); }
+.switch[aria-checked="true"] .switch-thumb { transform: translateX(18px); }
 
 /* ---------- Before / after comparison ---------- */
 .cmp {
@@ -151,6 +160,7 @@ a.button:hover { background: #111; text-decoration: none; }
 .carousel { position: relative; max-width: 820px; margin: 0 auto; padding: 0 3.2rem; }
 .carousel .cmp { max-width: none; }
 .carousel.is-wide { max-width: 1040px; }
+.carousel-caption { margin: .45rem 0 0; text-align: center; font-size: .85rem; color: var(--muted); }
 
 /* Single looping video inside a carousel (2:1 canvas) */
 .vidbox {
@@ -158,11 +168,9 @@ a.button:hover { background: #111; text-decoration: none; }
   border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: #fff;
 }
 .vidbox video { display: block; width: 100%; height: 100%; object-fit: contain; background: #fff; }
-.vidbox.ratio-4x3 { aspect-ratio: 4 / 3; }
-/* Two stacked videos: the hidden one loads the next version, then they swap */
-.vidbox.is-stack video { position: absolute; inset: 0; }
-.vidbox video.is-back { visibility: hidden; }
 .vidbox.is-missing video { visibility: hidden; }
+/* Column titles above a two-column video */
+.vid-head { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: .5rem; text-align: center; font-family: 'Google Sans', 'Noto Sans', sans-serif; font-size: 1.05rem; font-weight: 600; color: var(--ink); }
 .vidbox.is-missing::after {
   content: "Media pending"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   font-size: .9rem; color: var(--muted); background: #fff; padding: .2rem .7rem; border-radius: 6px; border: 1px dashed var(--line);
@@ -196,22 +204,6 @@ a.button:hover { background: #111; text-decoration: none; }
 .dot-ok { background: var(--ok); }
 .dot-fail { background: var(--fail); }
 
-/* ---------- Table ---------- */
-.tabs { display: flex; justify-content: center; gap: .4rem; margin-bottom: 1rem; }
-.tab {
-  font: inherit; font-size: .95rem; padding: .4rem 1.1rem; border-radius: 999px;
-  border: 1px solid var(--line); background: #fff; color: var(--text); cursor: pointer;
-}
-.tab[aria-selected="true"] { background: var(--dark); border-color: var(--dark); color: #fff; }
-.table-scroll { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); }
-table { width: 100%; border-collapse: collapse; font-size: .95rem; font-variant-numeric: tabular-nums; }
-th, td { padding: .55rem .9rem; text-align: center; white-space: nowrap; }
-th:first-child, td:first-child { text-align: left; }
-thead th { font-weight: 600; color: var(--ink); border-bottom: 1px solid var(--line); }
-tbody tr + tr td { border-top: 1px solid #f0f1f3; }
-tbody tr.is-ours td { background: #f2f7fd; }
-tbody tr.is-ours td:first-child { font-weight: 600; color: var(--ink); }
-
 /* ---------- BibTeX ---------- */
 .bib { position: relative; background: var(--wash); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.2rem; }
 .bib pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-family: 'SFMono-Regular', Menlo, Consolas, monospace; font-size: .86rem; color: var(--ink); }
@@ -228,7 +220,7 @@ tbody tr.is-ours td:first-child { font-weight: 600; color: var(--ink); }
 /* ---------- Small screens ---------- */
 @media (max-width: 760px) {
   section { padding: 2rem 0; }
-  .cards { grid-template-columns: 1fr; }
+  .caption { text-align: left; }
   .pair { grid-template-columns: 1fr; }
   .carousel { padding: 0 2.7rem; }
   .control { flex-direction: column; gap: .3rem; }

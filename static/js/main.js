@@ -1,4 +1,4 @@
-/* Complete3D project page: selectors, comparison sliders, results table. No dependencies. */
+/* Complete3D project page: selectors, comparison slider, video carousels. No dependencies. */
 (function () {
   'use strict';
 
@@ -10,22 +10,20 @@
   /* ------------------------------------------------------------------ */
 
   var QUAL = {
-    /* One orbit video and one poster (first frame) per scene and method:
-       <videoDir><scene>_<key>.mp4 and <posterDir><scene>_<key>.jpg.
+    /* Results from 32 input views. One orbit video and one poster (first frame)
+       per scene and method: <videoDir><scene>_<key>.mp4 and <posterDir><scene>_<key>.jpg.
        All videos of a scene share the camera path, frame count and frame rate. */
     videoDir: 'static/video/qual/',
     posterDir: 'static/img/qual/',
     scenes: [
-      { id: '5eb31827b7', label: 'Scene 1' },
-      { id: '7b6477cb95', label: 'Scene 2' },
-      { id: 'bde1e479ad', label: 'Scene 3' },
-      { id: '7831862f02', label: 'Scene 4' },
-      { id: 'c4c04e6d6c', label: 'Scene 5' },
-      { id: 'd755b3d9d8', label: 'Scene 6' },
-      { id: 'fb5a96b1a2', label: 'Scene 7' },
-      { id: 'bcd2436daf', label: 'Scene 8' },
-      { id: 'c49a8c6cff', label: 'Scene 9' },
-      { id: '25f3b7a318', label: 'Scene 10' }
+      { id: '5eb31827b7', label: 'Scene 1', set: 'ScanNet++' },
+      { id: '7b6477cb95', label: 'Scene 2', set: 'ScanNet++' },
+      { id: 'bde1e479ad', label: 'Scene 3', set: 'ScanNet++' },
+      { id: '7831862f02', label: 'Scene 4', set: 'ScanNet++' },
+      { id: 'c4c04e6d6c', label: 'Scene 5', set: 'ScanNet++' },
+      { id: 'd755b3d9d8', label: 'Scene 6', set: 'ScanNet++' },
+      { id: 'frl_apartment_3', label: 'Scene 7', set: 'Replica' },
+      { id: 'room_0', label: 'Scene 8', set: 'Replica' }
     ],
     left: [
       { value: 'input', label: 'Input points' },
@@ -44,19 +42,15 @@
 
   var SCAN = {
     /* Three orbit videos per scene on one shared camera path, plus posters:
-       <videoDir><scene>_<mode>.mp4 and <posterDir><scene>_<mode>.jpg,
-       with <mode> = scan | complete | colour. */
+       <videoDir><scene>_<mode>.mp4 and <posterDir><scene>_<mode>.jpg.
+       scan: the partial scan (left side); complete / colour: the completed
+       scene in gray / with the generated part highlighted (right side). */
     videoDir: 'static/video/scan/',
     posterDir: 'static/img/scan/',
     scenes: [
       { id: 'f9f95681fd', label: 'Scene 1' },
       { id: 'e3b3b0d0c7', label: 'Scene 2' },
       { id: 'e3c1da58dd', label: 'Scene 3' }
-    ],
-    modes: [
-      { value: 'scan', label: 'Partial scan' },
-      { value: 'complete', label: 'Complete3D', ours: true },
-      { value: 'colour', label: 'Highlight completion', ours: true }
     ]
   };
 
@@ -72,38 +66,6 @@
       { id: 'e3ecd49e2b', label: 'Office' },
       { id: 'f3d64c30f8', label: 'Apartment' },
       { id: 'ea3b3710a2', label: 'Bedroom' }
-    ]
-  };
-
-  /* 8 input views. Columns: CD, F@10, NC, Compl., D-RMSE, N-Ang. (paper, Table 1a) */
-  var RESULTS = {
-    better: ['low', 'high', 'high', 'high', 'low', 'low'],
-    digits: [4, 3, 3, 3, 3, 2],
-    sets: [
-      {
-        id: 'scannetpp', label: 'ScanNet++',
-        rows: [
-          ['DA3', 0.1197, 0.679, 0.661, 0.833, 0.332, 29.05],
-          ['VGGT-Ω', 0.1192, 0.688, 0.673, 0.835, 0.347, 28.76],
-          ['LingBot-Map', 0.1462, 0.572, 0.614, 0.838, 0.385, 31.29],
-          ['Murre', 0.1905, 0.615, 0.594, 0.735, 0.536, 35.69],
-          ['GenRecon', 0.0916, 0.793, 0.761, 0.978, 0.277, 17.64],
-          ['Complete3D (Esti.)', 0.0754, 0.856, 0.777, 0.980, 0.231, 16.62],
-          ['Complete3D (P.C. Prior)', 0.0626, 0.886, 0.817, 0.986, 0.171, 12.97]
-        ]
-      },
-      {
-        id: 'replica', label: 'Replica',
-        rows: [
-          ['DA3', 0.0925, 0.850, 0.760, 0.922, 0.289, 20.12],
-          ['VGGT-Ω', 0.0999, 0.822, 0.726, 0.917, 0.282, 23.18],
-          ['LingBot-Map', 0.1225, 0.737, 0.687, 0.924, 0.349, 26.32],
-          ['Murre', 0.2454, 0.606, 0.591, 0.885, 0.739, 34.87],
-          ['GenRecon', 0.1065, 0.753, 0.757, 0.971, 0.339, 12.94],
-          ['Complete3D (Esti.)', 0.0648, 0.839, 0.813, 0.991, 0.273, 11.68],
-          ['Complete3D (P.C. Prior)', 0.0516, 0.875, 0.857, 0.994, 0.148, 8.48]
-        ]
-      }
     ]
   };
 
@@ -163,19 +125,13 @@
 
   $$('.cmp').forEach(initCompare);
 
-  /* ------------------------------------------------------------------ */
-  /* Comparison with baselines                                            */
-  /* ------------------------------------------------------------------ */
-  (function () {
-    var el = $('#cmp-main');
-    if (!el) { return; }
-    var a = $('.cmp-a', el), b = $('.cmp-b', el);   /* a: left (baseline), b: right (ours) */
-    var toggle = $('#cmp-toggle'), dotsEl = $('#cmp-dots');
-    var state = { scene: 0, left: 'vggt', right: 'ours_est' };
+  /* Two synchronized videos under the drag handle of a .cmp element
+     (.cmp-a: left, .cmp-b: right), with a play / pause button.
+     Returns a setter per side; with keepTime the new video joins the other side's time. */
+  function videoCompare(el, toggle) {
+    var a = $('.cmp-a', el), b = $('.cmp-b', el);
     var wantPlay = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     var visible = !('IntersectionObserver' in window);
-
-    function file(dir, key, ext) { return dir + QUAL.scenes[state.scene].id + '_' + key + ext; }
 
     function play() {
       if (!wantPlay || !visible) { return; }
@@ -186,16 +142,14 @@
     }
     function pause() { a.pause(); b.pause(); }
 
-    /* Loads a new source; when `other` is given, starts at the other video's time so both stay aligned. */
-    function load(video, key, other) {
-      var url = file(QUAL.videoDir, key, '.mp4');
+    function load(video, other, url, poster, keepTime) {
       if (video.getAttribute('src') === url) { return; }
       el.classList.remove(video === a ? 'is-missing-a' : 'is-missing-b');
-      video.poster = file(QUAL.posterDir, key, '.jpg');
+      video.poster = poster;
       video.src = url;
       video.load();
       video.addEventListener('loadedmetadata', function () {
-        if (other && other.readyState >= 1 && isFinite(other.currentTime)) {
+        if (keepTime && other.readyState >= 1 && isFinite(other.currentTime)) {
           try { video.currentTime = other.currentTime; } catch (e) { /* not seekable yet */ }
         }
         play();
@@ -209,35 +163,6 @@
       var nearLoop = b.duration && d > b.duration - 0.25;
       if (d > 0.08 && !nearLoop) { a.currentTime = b.currentTime; }
     }, 250);
-
-    var dots = QUAL.scenes.map(function (scene, i) {
-      var d = document.createElement('button');
-      d.type = 'button';
-      d.className = 'carousel-dot';
-      d.setAttribute('aria-label', scene.label);
-      d.addEventListener('click', function () { go(i); });
-      dotsEl.appendChild(d);
-      return d;
-    });
-
-    function labels() {
-      $('.cmp-tag-a', el).textContent = labelOf(QUAL.left, state.left);
-      $('.cmp-tag-b', el).textContent = labelOf(QUAL.right, state.right);
-      dots.forEach(function (d, i) { d.setAttribute('aria-current', String(i === state.scene)); });
-    }
-
-    function go(i) {
-      var n = QUAL.scenes.length;
-      state.scene = ((i % n) + n) % n;
-      load(b, state.right, null);
-      load(a, state.left, null);
-      labels();
-    }
-
-    pills($('#cmp-left'), QUAL.left, state.left, function (v) { state.left = v; load(a, v, b); labels(); });
-    pills($('#cmp-right'), QUAL.right, state.right, function (v) { state.right = v; load(b, v, a); labels(); });
-    $('#cmp-prev').addEventListener('click', function () { go(state.scene - 1); });
-    $('#cmp-next').addEventListener('click', function () { go(state.scene + 1); });
 
     toggle.textContent = wantPlay ? 'Pause' : 'Play';
     toggle.addEventListener('click', function () {
@@ -253,6 +178,69 @@
       }, { threshold: 0.2 }).observe(el);
     }
 
+    return {
+      left: function (url, poster, keepTime) { load(a, b, url, poster, keepTime); },
+      right: function (url, poster, keepTime) { load(b, a, url, poster, keepTime); }
+    };
+  }
+
+  /* One dot per scene; returns a function that marks the current one. */
+  function sceneDots(container, scenes, onPick) {
+    var dots = scenes.map(function (scene, i) {
+      var d = document.createElement('button');
+      d.type = 'button';
+      d.className = 'carousel-dot';
+      d.setAttribute('aria-label', scene.label);
+      d.addEventListener('click', function () { onPick(i); });
+      container.appendChild(d);
+      return d;
+    });
+    return function (index) {
+      dots.forEach(function (d, i) { d.setAttribute('aria-current', String(i === index)); });
+    };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Comparison with baselines                                            */
+  /* ------------------------------------------------------------------ */
+  (function () {
+    var el = $('#cmp-main');
+    if (!el) { return; }
+    var pair = videoCompare(el, $('#cmp-toggle'));
+    var state = { scene: 0, left: 'vggt', right: 'ours_est' };
+
+    function url(key) { return QUAL.videoDir + QUAL.scenes[state.scene].id + '_' + key + '.mp4'; }
+    function poster(key) { return QUAL.posterDir + QUAL.scenes[state.scene].id + '_' + key + '.jpg'; }
+
+    function labels() {
+      $('.cmp-tag-a', el).textContent = labelOf(QUAL.left, state.left);
+      $('.cmp-tag-b', el).textContent = labelOf(QUAL.right, state.right);
+    }
+
+    function go(i) {
+      var n = QUAL.scenes.length;
+      state.scene = ((i % n) + n) % n;
+      pair.right(url(state.right), poster(state.right), false);
+      pair.left(url(state.left), poster(state.left), false);
+      mark(state.scene);
+      $('#cmp-caption').textContent = QUAL.scenes[state.scene].set + ' · scene ' + (state.scene + 1) + ' of ' + n;
+    }
+    var mark = sceneDots($('#cmp-dots'), QUAL.scenes, go);
+
+    pills($('#cmp-left'), QUAL.left, state.left, function (v) {
+      state.left = v;
+      pair.left(url(v), poster(v), true);
+      labels();
+    });
+    pills($('#cmp-right'), QUAL.right, state.right, function (v) {
+      state.right = v;
+      pair.right(url(v), poster(v), true);
+      labels();
+    });
+    $('#cmp-prev').addEventListener('click', function () { go(state.scene - 1); });
+    $('#cmp-next').addEventListener('click', function () { go(state.scene + 1); });
+
+    labels();
     go(0);
   })();
 
@@ -260,100 +248,34 @@
   /* Completion from partial scans                                        */
   /* ------------------------------------------------------------------ */
   (function () {
-    var box = $('#scan-box');
-    if (!box) { return; }
-    var vids = $$('.scan-video', box), front = 0, token = 0;
-    var toggle = $('#scan-toggle'), dotsEl = $('#scan-dots');
-    var state = { scene: 0, mode: 'complete' };
-    var wantPlay = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    var visible = !('IntersectionObserver' in window);
+    var el = $('#scan-main');
+    if (!el) { return; }
+    var pair = videoCompare(el, $('#scan-toggle'));
+    var highlight = $('#scan-highlight');
+    var state = { scene: 0, highlight: true };
 
-    function play() {
-      if (!wantPlay || !visible) { return; }
-      var p = vids[front].play();
-      if (p && p.catch) { p.catch(function () {}); }
-    }
-
-    /* The next version loads in the hidden video; the two swap once it is ready.
-       With keepTime, the new video starts where the current one is in its turn. */
-    function show(keepTime) {
-      var id = SCAN.scenes[state.scene].id;
-      var url = SCAN.videoDir + id + '_' + state.mode + '.mp4';
-      var poster = SCAN.posterDir + id + '_' + state.mode + '.jpg';
-      var cur = vids[front], next = vids[1 - front];
-      if (cur.getAttribute('src') === url) { return; }
-      box.classList.remove('is-missing');
-      var mine = ++token;
-
-      if (!cur.getAttribute('src')) {   /* first load: no swap needed */
-        cur.poster = poster;
-        cur.src = url;
-        cur.load();
-        play();
-        return;
-      }
-
-      var swap = function () {
-        if (mine !== token) { return; }
-        next.classList.remove('is-back');
-        cur.classList.add('is-back');
-        cur.pause();
-        front = 1 - front;
-        play();
-      };
-      next.poster = poster;
-      next.src = url;
-      next.load();
-      next.addEventListener('loadedmetadata', function () {
-        if (mine !== token) { return; }
-        var t = keepTime && isFinite(cur.currentTime) ? cur.currentTime : 0;
-        if (t > 0.05) {
-          next.addEventListener('seeked', swap, { once: true });
-          try { next.currentTime = t; } catch (e) { swap(); }
-        } else {
-          next.addEventListener('loadeddata', swap, { once: true });
-        }
-      }, { once: true });
-    }
-
-    vids.forEach(function (v) {
-      v.addEventListener('error', function () { if (v.getAttribute('src')) { box.classList.add('is-missing'); } });
-    });
-
-    var dots = SCAN.scenes.map(function (scene, i) {
-      var d = document.createElement('button');
-      d.type = 'button';
-      d.className = 'carousel-dot';
-      d.setAttribute('aria-label', scene.label);
-      d.addEventListener('click', function () { go(i); });
-      dotsEl.appendChild(d);
-      return d;
-    });
+    function url(mode) { return SCAN.videoDir + SCAN.scenes[state.scene].id + '_' + mode + '.mp4'; }
+    function poster(mode) { return SCAN.posterDir + SCAN.scenes[state.scene].id + '_' + mode + '.jpg'; }
+    /* Right side: the completed scene, with or without the generated part in colour. */
+    function rightMode() { return state.highlight ? 'colour' : 'complete'; }
 
     function go(i) {
       var n = SCAN.scenes.length;
       state.scene = ((i % n) + n) % n;
-      dots.forEach(function (d, j) { d.setAttribute('aria-current', String(j === state.scene)); });
-      show(false);
+      pair.right(url(rightMode()), poster(rightMode()), false);
+      pair.left(url('scan'), poster('scan'), false);
+      mark(state.scene);
     }
+    var mark = sceneDots($('#scan-dots'), SCAN.scenes, go);
 
-    pills($('#scan-mode'), SCAN.modes, state.mode, function (v) { state.mode = v; show(true); });
+    highlight.setAttribute('aria-checked', String(state.highlight));
+    highlight.addEventListener('click', function () {
+      state.highlight = !state.highlight;
+      highlight.setAttribute('aria-checked', String(state.highlight));
+      pair.right(url(rightMode()), poster(rightMode()), true);
+    });
     $('#scan-prev').addEventListener('click', function () { go(state.scene - 1); });
     $('#scan-next').addEventListener('click', function () { go(state.scene + 1); });
-
-    toggle.textContent = wantPlay ? 'Pause' : 'Play';
-    toggle.addEventListener('click', function () {
-      wantPlay = !wantPlay;
-      toggle.textContent = wantPlay ? 'Pause' : 'Play';
-      if (wantPlay) { play(); } else { vids[front].pause(); }
-    });
-
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (entries) {
-        visible = entries[0].isIntersecting;
-        if (visible) { play(); } else { vids[front].pause(); }
-      }, { threshold: 0.2 }).observe(box);
-    }
 
     go(0);
   })();
@@ -417,64 +339,6 @@
     }
 
     go(0);
-  })();
-
-  /* ------------------------------------------------------------------ */
-  /* Results table: best in bold, second-best underlined, per column      */
-  /* ------------------------------------------------------------------ */
-  (function () {
-    var body = $('#res-table tbody'), tabs = $('#res-tabs');
-    if (!body || !tabs) { return; }
-
-    function rank(rows, col) {
-      var vals = rows.map(function (r) { return r[col + 1]; });
-      var sorted = vals.slice().sort(function (a, b) {
-        return RESULTS.better[col] === 'low' ? a - b : b - a;
-      });
-      return { best: sorted[0], second: sorted[1] };
-    }
-
-    function render(set) {
-      body.innerHTML = '';
-      var ranks = RESULTS.better.map(function (_, c) { return rank(set.rows, c); });
-      set.rows.forEach(function (row) {
-        var tr = document.createElement('tr');
-        if (row[0].indexOf('Complete3D') === 0) { tr.className = 'is-ours'; }
-        var name = document.createElement('td');
-        name.textContent = row[0];
-        tr.appendChild(name);
-        for (var c = 0; c < RESULTS.better.length; c++) {
-          var td = document.createElement('td');
-          var v = row[c + 1];
-          var text = v.toFixed(RESULTS.digits[c]);
-          if (v === ranks[c].best) {
-            var s = document.createElement('strong'); s.textContent = text; td.appendChild(s);
-          } else if (v === ranks[c].second) {
-            var u = document.createElement('u'); u.textContent = text; td.appendChild(u);
-          } else {
-            td.textContent = text;
-          }
-          tr.appendChild(td);
-        }
-        body.appendChild(tr);
-      });
-    }
-
-    var buttons = RESULTS.sets.map(function (set, i) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'tab';
-      b.setAttribute('role', 'tab');
-      b.textContent = set.label;
-      b.addEventListener('click', function () { select(i); });
-      tabs.appendChild(b);
-      return b;
-    });
-    function select(i) {
-      buttons.forEach(function (b, j) { b.setAttribute('aria-selected', String(i === j)); });
-      render(RESULTS.sets[i]);
-    }
-    select(0);
   })();
 
   /* ------------------------------------------------------------------ */

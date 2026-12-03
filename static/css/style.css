@@ -36,7 +36,8 @@ h1, h2, h3 { font-family: 'Google Sans', 'Noto Sans', sans-serif; color: var(--i
 h2 { font-size: 1.75rem; font-weight: 600; text-align: center; margin: 0 0 1rem; }
 h3 { font-size: 1.05rem; font-weight: 600; margin: 0 0 .4rem; }
 
-.container { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+/* Side gutters only: a section that is itself a .container keeps its vertical padding. */
+.container { width: 100%; max-width: 1080px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
 .container.narrow { max-width: 860px; }
 
 section { padding: 2.75rem 0; }

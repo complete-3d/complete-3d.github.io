@@ -16,14 +16,11 @@
     videoDir: 'static/video/qual/',
     posterDir: 'static/img/qual/',
     scenes: [
-      { id: '5eb31827b7', label: 'Scene 1', set: 'ScanNet++' },
-      { id: '7b6477cb95', label: 'Scene 2', set: 'ScanNet++' },
-      { id: 'bde1e479ad', label: 'Scene 3', set: 'ScanNet++' },
-      { id: '7831862f02', label: 'Scene 4', set: 'ScanNet++' },
-      { id: 'c4c04e6d6c', label: 'Scene 5', set: 'ScanNet++' },
-      { id: 'd755b3d9d8', label: 'Scene 6', set: 'ScanNet++' },
-      { id: 'frl_apartment_3', label: 'Scene 7', set: 'Replica' },
-      { id: 'room_0', label: 'Scene 8', set: 'Replica' }
+      { id: 'bde1e479ad', label: 'Scene 1', set: 'ScanNet++' },
+      { id: '7831862f02', label: 'Scene 2', set: 'ScanNet++' },
+      { id: 'c4c04e6d6c', label: 'Scene 3', set: 'ScanNet++' },
+      { id: 'd755b3d9d8', label: 'Scene 4', set: 'ScanNet++' },
+      { id: 'frl_apartment_3', label: 'Scene 5', set: 'Replica' }
     ],
     left: [
       { value: 'input', label: 'Input points' },
